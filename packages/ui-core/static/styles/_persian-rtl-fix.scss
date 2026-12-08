@@ -1,0 +1,12 @@
+
+[dir="rtl"], [lang="fa"] {
+  direction: rtl;
+  text-align: right;
+  letter-spacing: normal !important;
+  font-family: 'Vazirmatn', Tahoma, sans-serif !important;
+
+  // Fix common disconnect issues
+  * {
+    letter-spacing: normal !important;
+  }
+}

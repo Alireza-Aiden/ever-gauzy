@@ -4,6 +4,7 @@
 @use './themes' as *;
 @use 'var' as *;
 @use '@nebular/theme/styles/global/breakpoints' as *;
+@import 'persian-rtl-fix';
 
 /* Apply style on scrollbar for Firefox */
 * {
