@@ -1,0 +1,72 @@
+// Shared RTL foundations for Persian, Arabic, and Hebrew.
+html[dir='rtl'] {
+  direction: rtl;
+
+  body {
+    direction: rtl;
+    text-align: right;
+  }
+
+  .cdk-overlay-container,
+  .cdk-global-overlay-wrapper,
+  .md-drppicker {
+    direction: rtl;
+  }
+
+  input,
+  textarea,
+  select {
+    text-align: start;
+  }
+
+  [dir='ltr'],
+  pre,
+  code,
+  .ltr,
+  input[type='email'],
+  input[type='url'],
+  input[type='tel'] {
+    direction: ltr;
+    unicode-bidi: isolate;
+    text-align: left;
+  }
+}
+
+html[lang^='fa'] body,
+html[lang^='fa'] button,
+html[lang^='fa'] input,
+html[lang^='fa'] textarea,
+html[lang^='fa'] select,
+html[lang^='fa'] nb-layout,
+html[lang^='fa'] nb-menu,
+html[lang^='fa'] .md-drppicker {
+  font-family: 'Vazirmatn', Tahoma, sans-serif;
+}
+
+// Persian script must not inherit expanded tracking from Latin-oriented
+// component styles. Reset it throughout the UI so joined letters remain joined.
+html[lang^='fa'] body,
+html[lang^='fa'] body * {
+  letter-spacing: 0 !important;
+  word-spacing: normal !important;
+}
+
+// Persian must use Vazirmatn throughout the complete UI, including shared
+// Nebular, Angular Material, form controls, tables, dialogs and third-party
+// component templates. Keep icon-font glyphs on their own font families.
+html[lang^='fa'] body,
+html[lang^='fa'] body
+  :not(.material-icons)
+  :not(.material-icons-outlined)
+  :not(.material-symbols-outlined)
+  :not(.fa)
+  :not(.fas)
+  :not(.far)
+  :not(.fab)
+  :not(.fa-solid)
+  :not(.fa-regular)
+  :not(.fa-brands)
+  :not([class^='icon-'])
+  :not([class*=' icon-']) {
+  font-family: 'Vazirmatn', Tahoma, sans-serif !important;
+}
