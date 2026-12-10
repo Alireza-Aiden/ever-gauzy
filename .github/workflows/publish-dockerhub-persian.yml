@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/persian-language-rtl-clean
+      - develop
   workflow_dispatch:
 
 permissions:
