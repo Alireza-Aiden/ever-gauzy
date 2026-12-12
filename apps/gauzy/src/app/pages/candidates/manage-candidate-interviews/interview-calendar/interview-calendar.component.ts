@@ -107,6 +107,7 @@ export class InterviewCalendarComponent extends TranslationBaseComponent impleme
 	}
 
 	ngAfterViewInit() {
+		this.applyCalendarLanguage(this.translateService.currentLang || 'en');
 		this.employees$ = this.organization$.pipe(
 			switchMap((organization: IOrganization) => {
 				// Extract organization properties
