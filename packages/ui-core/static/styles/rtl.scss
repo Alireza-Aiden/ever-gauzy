@@ -51,10 +51,11 @@ html[lang^='fa'] body * {
   word-spacing: normal !important;
 }
 
-// Apply Vazirmatn to ordinary UI elements, but preserve the typefaces used by
-// icon fonts and the native SVG/component icon systems. All :not() exclusions
-// stay on the same element so icon font declarations are not overridden.
+// Use Vazirmatn for UI text, never as a replacement for an icon's own font.
+// Gauzy uses Nebular SVG icons (Tabler), Angular Material, Font Awesome,
+// ng-icons and legacy icon-font classes. Exclude both icon hosts and SVG
+// descendants so global Persian typography cannot turn glyphs into squares.
 html[lang^='fa'] body,
-html[lang^='fa'] body *:not(.material-icons):not(.material-icons-outlined):not(.material-symbols-outlined):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not([class*='fa-']):not([class^='icon-']):not([class*=' icon-']):not(.icon):not(.ti):not([class*='ti-']):not(.eva):not([class*='eva-']):not(nb-icon):not(mat-icon):not(svg) {
+html[lang^='fa'] body *:not(.material-icons):not(.material-icons-outlined):not(.material-icons-round):not(.material-icons-sharp):not(.material-symbols):not(.material-symbols-outlined):not(.material-symbols-rounded):not(.material-symbols-sharp):not(.mat-icon):not(mat-icon):not(nb-icon):not(.nb-icon):not(ng-icon):not(.ng-icon):not(fa-icon):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(.fa-duotone):not(.fa-light):not(.fa-thin):not(.fa-sharp):not(.fa-classic):not(.fa-kit):not([class*='fa-']):not([class*='material-icons']):not([class*='material-symbols']):not(.ti):not([class^='ti-']):not([class*=' ti-']):not(.tabler-icon):not(.eva):not([class*='eva-']):not(.icon):not([class*='icon']):not([class*='Icon']):not(svg):not(svg *) {
   font-family: 'Vazirmatn', Tahoma, sans-serif !important;
 }
