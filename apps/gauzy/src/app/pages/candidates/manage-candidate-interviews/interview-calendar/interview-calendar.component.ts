@@ -1,4 +1,4 @@
-import { Component, OnDestroy, ViewChild, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnDestroy, ViewChild, OnInit, AfterViewInit, ChangeDetectionStrategy } from '@angular/core';
 import { FullCalendarComponent } from '@fullcalendar/angular';
 import faLocale from '@fullcalendar/core/locales/fa';
 import { CalendarOptions, DateSelectArg, EventClickArg, EventHoveringArg, EventInput } from '@fullcalendar/core';
@@ -34,7 +34,7 @@ import { CandidateInterviewInfoComponent, CandidateInterviewMutationComponent } 
     changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
-export class InterviewCalendarComponent extends TranslationBaseComponent implements OnInit, OnDestroy {
+export class InterviewCalendarComponent extends TranslationBaseComponent implements OnInit, OnDestroy, AfterViewInit {
 	public calendarOptions: CalendarOptions = { events: [] };
 	public selectedCandidates: string[] = [];
 	public selectedEmployees: string[] = [];
