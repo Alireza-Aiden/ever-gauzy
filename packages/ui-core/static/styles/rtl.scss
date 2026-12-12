@@ -52,31 +52,9 @@ html[lang^='fa'] body * {
 }
 
 // Apply Vazirmatn to ordinary UI elements, but preserve the typefaces used by
-// icon fonts and the native SVG/component icon systems. Keep every :not()
-// attached to the same element: whitespace here would create descendant
-// combinators and would not exclude the intended icon element.
+// icon fonts and the native SVG/component icon systems. All :not() exclusions
+// stay on the same element so icon font declarations are not overridden.
 html[lang^='fa'] body,
-html[lang^='fa'] body
-  *:not(.material-icons)
-  :not(.material-icons-outlined)
-  :not(.material-symbols-outlined)
-  :not(.fa)
-  :not(.fas)
-  :not(.far)
-  :not(.fab)
-  :not(.fa-solid)
-  :not(.fa-regular)
-  :not(.fa-brands)
-  :not([class*='fa-'])
-  :not([class^='icon-'])
-  :not([class*=' icon-'])
-  :not(.icon)
-  :not(.ti)
-  :not([class*='ti-'])
-  :not(.eva)
-  :not([class*='eva-'])
-  :not(nb-icon)
-  :not(mat-icon)
-  :not(svg) {
+html[lang^='fa'] body *:not(.material-icons):not(.material-icons-outlined):not(.material-symbols-outlined):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not([class*='fa-']):not([class^='icon-']):not([class*=' icon-']):not(.icon):not(.ti):not([class*='ti-']):not(.eva):not([class*='eva-']):not(nb-icon):not(mat-icon):not(svg) {
   font-family: 'Vazirmatn', Tahoma, sans-serif !important;
 }
