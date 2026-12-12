@@ -10,6 +10,7 @@ import {
 	EventInput
 } from '@fullcalendar/core';
 import { FullCalendarComponent } from '@fullcalendar/angular';
+import faLocale from '@fullcalendar/core/locales/fa';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import timeGrigPlugin from '@fullcalendar/timegrid';
 import interactionPlugin, { DateClickArg, EventResizeDoneArg } from '@fullcalendar/interaction';
@@ -22,7 +23,7 @@ import { pick } from 'underscore';
 import { Observable } from 'rxjs';
 import { filter, tap } from 'rxjs/operators';
 import { DateRangePickerBuilderService, Store, TimesheetFilterService, TimesheetService } from '@gauzy/ui-core/core';
-import { isEmpty, toTimezone } from '@gauzy/ui-core/common';
+import { formatJalaliDate, getJalaliMonthRange, isEmpty, toTimezone } from '@gauzy/ui-core/common';
 import { IGetTimeLogInput, ITimeLog, ITimeLogFilters, PermissionsEnum, TimeFormatEnum } from '@gauzy/contracts';
 import {
 	BaseSelectorFilterComponent,
@@ -54,6 +55,8 @@ export class CalendarComponent extends BaseSelectorFilterComponent implements On
 	filters: ITimeLogFilters;
 	loading: boolean = false;
 	futureDateAllowed: boolean;
+	isPersianCalendar: boolean = false;
+	calendarTitle: string = '';
 
 	constructor(
 		public readonly translateService: TranslateService,
@@ -76,6 +79,20 @@ export class CalendarComponent extends BaseSelectorFilterComponent implements On
 			},
 			themeSystem: 'bootstrap',
 			plugins: [dayGridPlugin, timeGrigPlugin, interactionPlugin, bootstrapPlugin],
+			views: {
+				jalaliMonth: {
+					type: 'dayGrid',
+					duration: { months: 1 },
+					visibleRange: (currentDate: Date) => getJalaliMonthRange(currentDate)
+				}
+			},
+			dayCellContent: (arg) => this.isPersianCalendar
+				? { text: formatJalaliDate(arg.date, { day: 'numeric' }) }
+				: undefined,
+			dayHeaderContent: (arg) => this.isPersianCalendar
+				? { text: formatJalaliDate(arg.date, { weekday: 'short' }) }
+				: undefined,
+			datesSet: () => this.updateCalendarTitle(),
 			showNonCurrentDates: false,
 			weekends: true,
 			height: 'auto',
@@ -103,10 +120,61 @@ export class CalendarComponent extends BaseSelectorFilterComponent implements On
 				untilDestroyed(this)
 			)
 			.subscribe();
+
+		this.translateService.onLangChange
+			.pipe(
+				tap(({ lang }) => this.applyCalendarLanguage(lang)),
+				untilDestroyed(this)
+			)
+			.subscribe();
+		this.applyCalendarLanguage(this.translateService.currentLang || 'en');
 	}
 
 	ngAfterViewInit() {
 		this.cdr.detectChanges();
+	}
+
+
+	/** Apply FullCalendar's Persian locale and Jalali month view without changing API dates. */
+	private applyCalendarLanguage(language: string): void {
+		this.isPersianCalendar = (language || 'en').split('-')[0].toLowerCase() === 'fa';
+		const calendar = this.calendar?.getApi();
+		if (!calendar) {
+			return;
+		}
+
+		const currentView = calendar.view.type;
+		calendar.setOption('locale', this.isPersianCalendar ? faLocale : 'en');
+		calendar.setOption('firstDay', this.isPersianCalendar ? 6 : dayOfWeekAsString(this.organization?.startWeekOn));
+		calendar.setOption('headerToolbar', {
+			left: '',
+			center: this.isPersianCalendar ? '' : 'title',
+			right: this.isPersianCalendar
+				? 'jalaliMonth,timeGridWeek,timeGridDay'
+				: 'dayGridMonth,timeGridWeek,timeGridDay'
+		});
+		calendar.setOption('buttonText', this.isPersianCalendar
+			? { jalaliMonth: 'ماه', timeGridWeek: 'هفته', timeGridDay: 'روز' }
+			: { month: 'month', week: 'week', day: 'day' });
+
+		if (this.isPersianCalendar && currentView === 'dayGridMonth') {
+			calendar.changeView('jalaliMonth');
+		} else if (!this.isPersianCalendar && currentView === 'jalaliMonth') {
+			calendar.changeView('dayGridMonth');
+		}
+		this.updateCalendarTitle();
+	}
+
+	private updateCalendarTitle(): void {
+		if (!this.isPersianCalendar || !this.calendar?.getApi()) {
+			this.calendarTitle = '';
+			return;
+		}
+		this.calendarTitle = formatJalaliDate(this.calendar.getApi().getDate(), {
+			month: 'long',
+			year: 'numeric'
+		});
+		this.cdr.markForCheck();
 	}
 
 	/**
@@ -155,7 +223,7 @@ export class CalendarComponent extends BaseSelectorFilterComponent implements On
 		);
 
 		// Set 'firstDay' option to define the start of the week
-		calendar.setOption('firstDay', dayOfWeekAsString(startWeekOn));
+		calendar.setOption('firstDay', this.isPersianCalendar ? 6 : dayOfWeekAsString(startWeekOn));
 
 		// Set 'slotLabelFormat' option for slot labels
 		calendar.setOption('slotLabelFormat', {
@@ -184,7 +252,7 @@ export class CalendarComponent extends BaseSelectorFilterComponent implements On
 
 		if (this.isMoreThanUnit('weeks')) {
 			// If the time range is more than weeks, set the initial view to month view
-			this.calendar.getApi().changeView('dayGridMonth', startDate);
+			this.calendar.getApi().changeView(this.isPersianCalendar ? 'jalaliMonth' : 'dayGridMonth', startDate);
 		} else if (this.isMoreThanUnit('days')) {
 			// If the time range is more than days, set the initial view to week view
 			this.calendar.getApi().changeView('timeGridWeek', startDate);
