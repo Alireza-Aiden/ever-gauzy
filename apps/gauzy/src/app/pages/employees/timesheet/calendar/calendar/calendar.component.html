@@ -20,6 +20,7 @@
 		</div>
 	</nb-card-header>
 	<nb-card-body>
+		<div *ngIf="isPersianCalendar" class="jalali-calendar-title" aria-live="polite">{{ calendarTitle }}</div>
 		<full-calendar
 			#calendar
 			class="custom-calendar"
