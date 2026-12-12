@@ -82,7 +82,6 @@ export class CalendarComponent extends BaseSelectorFilterComponent implements On
 			views: {
 				jalaliMonth: {
 					type: 'dayGrid',
-					duration: { months: 1 },
 					visibleRange: (currentDate: Date) => getJalaliMonthRange(currentDate)
 				}
 			},
@@ -145,7 +144,7 @@ export class CalendarComponent extends BaseSelectorFilterComponent implements On
 
 		const currentView = calendar.view.type;
 		calendar.setOption('locale', this.isPersianCalendar ? faLocale : 'en');
-		calendar.setOption('firstDay', this.isPersianCalendar ? 6 : dayOfWeekAsString(this.organization?.startWeekOn));
+		calendar.setOption('firstDay', this.isPersianCalendar ? 6 : (this.organization ? dayOfWeekAsString(this.organization.startWeekOn) : 1));
 		calendar.setOption('headerToolbar', {
 			left: '',
 			center: this.isPersianCalendar ? '' : 'title',
@@ -155,7 +154,7 @@ export class CalendarComponent extends BaseSelectorFilterComponent implements On
 		});
 		calendar.setOption('buttonText', this.isPersianCalendar
 			? { jalaliMonth: 'ماه', timeGridWeek: 'هفته', timeGridDay: 'روز' }
-			: { month: 'month', week: 'week', day: 'day' });
+			: {});
 
 		if (this.isPersianCalendar && currentView === 'dayGridMonth') {
 			calendar.changeView('jalaliMonth');
