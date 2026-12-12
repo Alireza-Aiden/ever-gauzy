@@ -212,9 +212,11 @@ export class AppointmentCalendarComponent extends TranslationBaseComponent imple
 		}
 		const currentView = calendar.view.type;
 		calendar.setOption('locale', this.isPersianCalendar ? faLocale : 'en');
-		calendar.setOption('firstDay', this.isPersianCalendar ? 6 : dayOfWeekAsString(
+		const firstDay = this.isPersianCalendar ? 6 : dayOfWeekAsString(
 			this._store?.selectedOrganization?.startWeekOn || WeekDaysEnum.MONDAY
-		));
+		);
+		this.hiddenDays = pastDaysOfCurrentWeek(firstDay, moment().day());
+		calendar.setOption('firstDay', firstDay);
 		calendar.setOption('headerToolbar', this.isPersianCalendar
 			? { left: 'prev,next today', center: '', right: 'jalaliMonth,timeGridWeek' }
 			: this.headerToolbarOptions);
@@ -422,8 +424,16 @@ export class AppointmentCalendarComponent extends TranslationBaseComponent imple
 		this.calendarComponent.getApi().setOption('hiddenDays', isCurrentWeekView ? this.hiddenDays : []);
 		// Past weeks cannot be booked, so "previous" only appears once the user has moved forward
 		const navigation = moment(currentStart).isSameOrBefore(moment(), 'day') ? 'next' : 'prev,next';
-		this.headerToolbarOptions.right = `${navigation} dayGridMonth,timeGridWeek`;
-		this.calendarComponent.getApi().setOption('headerToolbar', this.headerToolbarOptions);
+		if (this.isPersianCalendar) {
+			this.calendarComponent.getApi().setOption('headerToolbar', {
+				left: `${navigation} today`,
+				center: '',
+				right: 'jalaliMonth,timeGridWeek'
+			});
+		} else {
+			this.headerToolbarOptions.right = `${navigation} dayGridMonth,timeGridWeek`;
+			this.calendarComponent.getApi().setOption('headerToolbar', this.headerToolbarOptions);
+		}
 	}
 
 	private _prepareSlots(date: Date) {
