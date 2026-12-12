@@ -89,7 +89,11 @@ export class CalendarComponent extends BaseSelectorFilterComponent implements On
 				? { text: formatJalaliDate(arg.date, { day: 'numeric' }) }
 				: undefined,
 			dayHeaderContent: (arg) => this.isPersianCalendar
-				? { text: formatJalaliDate(arg.date, { weekday: 'short' }) }
+				? {
+						text: arg.view.type.startsWith('timeGrid')
+							? `${formatJalaliDate(arg.date, { weekday: 'short' })} ${formatJalaliDate(arg.date, { day: 'numeric' })}`
+							: formatJalaliDate(arg.date, { weekday: 'short' })
+					}
 				: undefined,
 			datesSet: () => this.updateCalendarTitle(),
 			showNonCurrentDates: false,
