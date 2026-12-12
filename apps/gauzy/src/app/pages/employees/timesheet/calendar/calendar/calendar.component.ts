@@ -134,6 +134,7 @@ export class CalendarComponent extends BaseSelectorFilterComponent implements On
 	}
 
 	ngAfterViewInit() {
+		this.applyCalendarLanguage(this.translateService.currentLang || 'en');
 		this.cdr.detectChanges();
 	}
 
