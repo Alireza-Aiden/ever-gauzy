@@ -153,7 +153,11 @@ export class InterviewCalendarComponent extends TranslationBaseComponent impleme
 				? { text: formatJalaliDate(arg.date, { day: 'numeric' }) }
 				: undefined,
 			dayHeaderContent: (arg) => this.isPersianCalendar
-				? { text: formatJalaliDate(arg.date, { weekday: 'short' }) }
+				? {
+						text: arg.view.type.startsWith('timeGrid')
+							? `${formatJalaliDate(arg.date, { weekday: 'short' })} ${formatJalaliDate(arg.date, { day: 'numeric' })}`
+							: formatJalaliDate(arg.date, { weekday: 'short' })
+					}
 				: undefined,
 			datesSet: () => this.updateCalendarTitle(),
 			weekends: true,
