@@ -1,4 +1,4 @@
-import { Component, ViewChild, OnDestroy, OnInit, forwardRef, Input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ViewChild, OnDestroy, OnInit, AfterViewInit, forwardRef, Input, ChangeDetectionStrategy } from '@angular/core';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -54,7 +54,7 @@ import { TimezoneSelectorComponent } from '../timezone-selector/timezone-selecto
 	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false
 })
-export class AppointmentCalendarComponent extends TranslationBaseComponent implements OnInit, OnDestroy {
+export class AppointmentCalendarComponent extends TranslationBaseComponent implements OnInit, OnDestroy, AfterViewInit {
 	organization: IOrganization;
 	selectedTimeZoneName = timezone.tz.guess();
 	selectedTimeZoneOffset = timezone.tz(this.selectedTimeZoneName).format('Z');
@@ -161,6 +161,10 @@ export class AppointmentCalendarComponent extends TranslationBaseComponent imple
 					}
 				}
 			});
+	}
+
+	ngAfterViewInit(): void {
+		this.applyCalendarLanguage(this.translateService.currentLang || 'en');
 	}
 
 	getCalendarOption() {
