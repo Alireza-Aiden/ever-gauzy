@@ -51,12 +51,13 @@ html[lang^='fa'] body * {
   word-spacing: normal !important;
 }
 
-// Persian must use Vazirmatn throughout the complete UI, including shared
-// Nebular, Angular Material, form controls, tables, dialogs and third-party
-// component templates. Keep icon-font glyphs on their own font families.
+// Apply Vazirmatn to ordinary UI elements, but preserve the typefaces used by
+// icon fonts and the native SVG/component icon systems. Keep every :not()
+// attached to the same element: whitespace here would create descendant
+// combinators and would not exclude the intended icon element.
 html[lang^='fa'] body,
 html[lang^='fa'] body
-  :not(.material-icons)
+  *:not(.material-icons)
   :not(.material-icons-outlined)
   :not(.material-symbols-outlined)
   :not(.fa)
@@ -66,7 +67,16 @@ html[lang^='fa'] body
   :not(.fa-solid)
   :not(.fa-regular)
   :not(.fa-brands)
+  :not([class*='fa-'])
   :not([class^='icon-'])
-  :not([class*=' icon-']) {
+  :not([class*=' icon-'])
+  :not(.icon)
+  :not(.ti)
+  :not([class*='ti-'])
+  :not(.eva)
+  :not([class*='eva-'])
+  :not(nb-icon)
+  :not(mat-icon)
+  :not(svg) {
   font-family: 'Vazirmatn', Tahoma, sans-serif !important;
 }
