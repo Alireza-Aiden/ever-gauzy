@@ -5,6 +5,7 @@
 		</nb-card-header>
 	}
 	<nb-card-body>
+		<div *ngIf="isPersianCalendar" class="jalali-calendar-title" aria-live="polite">{{ calendarTitle }}</div>
 		<div class="calendar-container">
 			<full-calendar #calendar [options]="calendarOptions"></full-calendar>
 		</div>
