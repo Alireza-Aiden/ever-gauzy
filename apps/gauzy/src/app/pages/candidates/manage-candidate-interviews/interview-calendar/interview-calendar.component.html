@@ -17,6 +17,9 @@
     </div>
   </nb-card-header>
   <nb-card-body>
+    @if (isPersianCalendar) {
+      <div class="jalali-calendar-title" aria-live="polite">{{ calendarTitle }}</div>
+    }
     @if (calendarOptions) {
       <full-calendar class="custom-calendar" #calendar [options]="calendarOptions"></full-calendar>
     }
