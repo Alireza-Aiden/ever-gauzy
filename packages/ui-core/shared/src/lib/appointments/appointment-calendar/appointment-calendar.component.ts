@@ -5,6 +5,7 @@ import { firstValueFrom } from 'rxjs';
 import { debounceTime, filter } from 'rxjs/operators';
 import { NbDialogService } from '@nebular/theme';
 import { CalendarOptions, EventClickArg, EventInput } from '@fullcalendar/core';
+import faLocale from '@fullcalendar/core/locales/fa';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import timeGrigPlugin from '@fullcalendar/timegrid';
 import interactionPlugin from '@fullcalendar/interaction';
@@ -24,7 +25,7 @@ import {
 	IOrganization,
 	WeekDaysEnum
 } from '@gauzy/contracts';
-import { convertLocalToTimezone } from '@gauzy/ui-core/common';
+import { convertLocalToTimezone, formatJalaliDate, getJalaliMonthRange } from '@gauzy/ui-core/common';
 import {
 	AppointmentEmployeesService,
 	AvailabilitySlotsService,
@@ -60,6 +61,8 @@ export class AppointmentCalendarComponent extends TranslationBaseComponent imple
 	calendarOptions: CalendarOptions;
 	allowedDuration: number;
 	calendarEvents: EventInput[] = [];
+	isPersianCalendar: boolean = false;
+	calendarTitle: string = '';
 	_selectedOrganizationId: string;
 	_selectedEmployeeId: string;
 	slots: IAvailabilitySlot[];
@@ -107,6 +110,10 @@ export class AppointmentCalendarComponent extends TranslationBaseComponent imple
 
 	ngOnInit(): void {
 		this.getCalendarOption();
+		this.translateService.onLangChange
+			.pipe(tap(({ lang }) => this.applyCalendarLanguage(lang)), untilDestroyed(this))
+			.subscribe();
+		this.applyCalendarLanguage(this.translateService.currentLang || 'en');
 		this.calendarEvents = [];
 		if (this.selectedEventType) {
 			this.allowedDuration =
@@ -170,6 +177,23 @@ export class AppointmentCalendarComponent extends TranslationBaseComponent imple
 			hiddenDays: [],
 			themeSystem: 'bootstrap',
 			plugins: [dayGridPlugin, timeGrigPlugin, interactionPlugin, bootstrapPlugin, momentTimezonePlugin],
+			views: {
+				jalaliMonth: {
+					type: 'dayGrid',
+					visibleRange: (currentDate: Date) => getJalaliMonthRange(currentDate)
+				}
+			},
+			dayCellContent: (arg) => this.isPersianCalendar
+				? { text: formatJalaliDate(arg.date, { day: 'numeric' }) }
+				: undefined,
+			dayHeaderContent: (arg) => this.isPersianCalendar
+				? {
+						text: arg.view.type.startsWith('timeGrid')
+							? `${formatJalaliDate(arg.date, { weekday: 'short' })} ${formatJalaliDate(arg.date, { day: 'numeric' })}`
+							: formatJalaliDate(arg.date, { weekday: 'short' })
+					}
+				: undefined,
+			datesSet: () => this.updateCalendarTitle(),
 			weekends: true,
 			height: 'auto',
 			dayHeaderDidMount: this.headerMount.bind(this),
@@ -177,6 +201,43 @@ export class AppointmentCalendarComponent extends TranslationBaseComponent imple
 			selectable: true,
 			select: this.handleEventSelect.bind(this)
 		};
+	}
+
+
+	private applyCalendarLanguage(language: string): void {
+		this.isPersianCalendar = (language || 'en').split('-')[0].toLowerCase() === 'fa';
+		const calendar = this.calendarComponent?.getApi();
+		if (!calendar) {
+			return;
+		}
+		const currentView = calendar.view.type;
+		calendar.setOption('locale', this.isPersianCalendar ? faLocale : 'en');
+		calendar.setOption('firstDay', this.isPersianCalendar ? 6 : dayOfWeekAsString(
+			this._store?.selectedOrganization?.startWeekOn || WeekDaysEnum.MONDAY
+		));
+		calendar.setOption('headerToolbar', this.isPersianCalendar
+			? { left: 'prev,next today', center: '', right: 'jalaliMonth,timeGridWeek' }
+			: this.headerToolbarOptions);
+		calendar.setOption('buttonText', this.isPersianCalendar
+			? { today: 'امروز', jalaliMonth: 'ماه', timeGridWeek: 'هفته' }
+			: {});
+		if (this.isPersianCalendar && currentView === 'dayGridMonth') {
+			calendar.changeView('jalaliMonth');
+		} else if (!this.isPersianCalendar && currentView === 'jalaliMonth') {
+			calendar.changeView('dayGridMonth');
+		}
+		this.updateCalendarTitle();
+	}
+
+	private updateCalendarTitle(): void {
+		if (!this.isPersianCalendar || !this.calendarComponent?.getApi()) {
+			this.calendarTitle = '';
+			return;
+		}
+		this.calendarTitle = formatJalaliDate(this.calendarComponent.getApi().getDate(), {
+			month: 'long',
+			year: 'numeric'
+		});
 	}
 
 	handleEventClick({ event }: EventClickArg) {
