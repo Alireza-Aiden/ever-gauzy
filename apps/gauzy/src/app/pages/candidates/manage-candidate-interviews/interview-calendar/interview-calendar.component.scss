@@ -26,6 +26,13 @@
 }
 
 :host {
+  .jalali-calendar-title {
+    direction: rtl;
+    text-align: center;
+    font-weight: 600;
+    padding: 0.5rem 0;
+  }
+
   // Sits inside the Interviews page card, which already paints --gauzy-card-2:
   // a second translucent layer here made the calendar a different colour from
   // Employees → Appointments
