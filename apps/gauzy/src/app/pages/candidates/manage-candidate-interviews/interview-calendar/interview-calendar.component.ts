@@ -1,5 +1,6 @@
 import { Component, OnDestroy, ViewChild, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FullCalendarComponent } from '@fullcalendar/angular';
+import faLocale from '@fullcalendar/core/locales/fa';
 import { CalendarOptions, DateSelectArg, EventClickArg, EventHoveringArg, EventInput } from '@fullcalendar/core';
 import { disableCursor } from '@fullcalendar/core/internal';
 import { TranslateService } from '@ngx-translate/core';
@@ -22,7 +23,7 @@ import {
 	Store,
 	ToastrService
 } from '@gauzy/ui-core/core';
-import { distinctUntilChange } from '@gauzy/ui-core/common';
+import { distinctUntilChange, formatJalaliDate, getJalaliMonthRange } from '@gauzy/ui-core/common';
 import { CandidateInterviewInfoComponent, CandidateInterviewMutationComponent } from '@gauzy/ui-core/shared';
 
 @UntilDestroy({ checkProperties: true })
@@ -43,6 +44,8 @@ export class InterviewCalendarComponent extends TranslationBaseComponent impleme
 	public organization$: Observable<IOrganization>;
 	public employees$: Observable<IEmployee[]>; // Observable for an array of Organization employees
 	public subject$: Subject<boolean> = new Subject();
+	public isPersianCalendar: boolean = false;
+	public calendarTitle: string = '';
 
 	@ViewChild('calendar', { static: true }) calendarComponent: FullCalendarComponent;
 
@@ -68,6 +71,11 @@ export class InterviewCalendarComponent extends TranslationBaseComponent impleme
 				this.subject$.next(true);
 			})
 		);
+		this.translateService.onLangChange
+			.pipe(tap(({ lang }) => this.applyCalendarLanguage(lang)), untilDestroyed(this))
+			.subscribe();
+		this.applyCalendarLanguage(this.translateService.currentLang || 'en');
+
 		this.subject$
 			.pipe(
 				filter(() => !!this.organization),
@@ -135,6 +143,19 @@ export class InterviewCalendarComponent extends TranslationBaseComponent impleme
 			},
 			themeSystem: 'bootstrap',
 			plugins: [dayGridPlugin, timeGrigPlugin, interactionPlugin, bootstrapPlugin],
+			views: {
+				jalaliMonth: {
+					type: 'dayGrid',
+					visibleRange: (currentDate: Date) => getJalaliMonthRange(currentDate)
+				}
+			},
+			dayCellContent: (arg) => this.isPersianCalendar
+				? { text: formatJalaliDate(arg.date, { day: 'numeric' }) }
+				: undefined,
+			dayHeaderContent: (arg) => this.isPersianCalendar
+				? { text: formatJalaliDate(arg.date, { weekday: 'short' }) }
+				: undefined,
+			datesSet: () => this.updateCalendarTitle(),
 			weekends: true,
 			height: 'auto',
 			selectable: true,
@@ -144,6 +165,45 @@ export class InterviewCalendarComponent extends TranslationBaseComponent impleme
 			eventMouseLeave: this.handleEventMouseLeave.bind(this),
 			eventClick: this.handleEventClick.bind(this)
 		};
+	}
+
+
+	private applyCalendarLanguage(language: string): void {
+		this.isPersianCalendar = (language || 'en').split('-')[0].toLowerCase() === 'fa';
+		const calendar = this.calendarComponent?.getApi();
+		if (!calendar) {
+			return;
+		}
+		const currentView = calendar.view.type;
+		calendar.setOption('locale', this.isPersianCalendar ? faLocale : 'en');
+		calendar.setOption('firstDay', this.isPersianCalendar ? 6 : 0);
+		calendar.setOption('headerToolbar', {
+			left: 'prev,next today',
+			center: this.isPersianCalendar ? '' : 'title',
+			right: this.isPersianCalendar
+				? 'jalaliMonth,timeGridWeek,timeGridDay'
+				: 'dayGridMonth,timeGridWeek,timeGridDay'
+		});
+		calendar.setOption('buttonText', this.isPersianCalendar
+			? { today: 'امروز', jalaliMonth: 'ماه', timeGridWeek: 'هفته', timeGridDay: 'روز' }
+			: {});
+		if (this.isPersianCalendar && currentView === 'dayGridMonth') {
+			calendar.changeView('jalaliMonth');
+		} else if (!this.isPersianCalendar && currentView === 'jalaliMonth') {
+			calendar.changeView('dayGridMonth');
+		}
+		this.updateCalendarTitle();
+	}
+
+	private updateCalendarTitle(): void {
+		if (!this.isPersianCalendar || !this.calendarComponent?.getApi()) {
+			this.calendarTitle = '';
+			return;
+		}
+		this.calendarTitle = formatJalaliDate(this.calendarComponent.getApi().getDate(), {
+			month: 'long',
+			year: 'numeric'
+		});
 	}
 
 	/**
