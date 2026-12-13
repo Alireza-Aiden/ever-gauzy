@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - feature/persian-language-rtl
+      - feature/persian-unified-v2
     paths:
       - '.github/workflows/build-worker-ghcr.yml'
       - '.deploy/worker/**'
