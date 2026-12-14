@@ -36,7 +36,7 @@ import { getPluginUiConfig } from '@gauzy/plugin-ui';
 import { PostHogModule } from '@gauzy/plugin-posthog-ui';
 import { GAUZY_ENV, environment } from '@gauzy/ui-config';
 import { UiCoreModule } from '@gauzy/ui-core';
-import { CommonModule, EVER_APPS, everAppsFromPluginOptions } from '@gauzy/ui-core/common';
+import { CommonModule, EVER_APPS, everAppsFromPluginOptions, setCalendarForLanguage } from '@gauzy/ui-core/common';
 import {
 	APIInterceptor,
 	AppInitService,
@@ -261,6 +261,9 @@ export class AppModule {
 
 	constructor() {
 		console.log(`Angular Version: ${VERSION.full}`);
+
+		// Initialize the Jalali calendar before any UI language is selected.
+		setCalendarForLanguage();
 
 		// Initialize UI languages and Update Locale
 		this.initializeUiLanguagesAndLocale();
