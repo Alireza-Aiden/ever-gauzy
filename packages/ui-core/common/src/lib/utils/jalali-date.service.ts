@@ -19,7 +19,7 @@ const FORMAT_TOKENS = ['yyyy', 'yyy', 'yy', 'MMMM', 'MMM', 'MM', 'M', 'dd', 'd',
 @Injectable()
 export class NbJalaliDateService extends NbNativeDateService {
 	private get isPersian(): boolean {
-		return isJalaliCalendarActive();
+		return true;
 	}
 
 	private asJalali(date: Date): CalendarDayjs {
