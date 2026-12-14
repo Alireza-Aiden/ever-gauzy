@@ -8,19 +8,17 @@ type CalendarAwareDayjs = typeof dayjs & {
 
 let jalaliCalendarActive = false;
 
-/** True while the Persian UI language is active. */
+/** The application uses the Jalali calendar regardless of the UI language. */
 export function isJalaliCalendarActive(): boolean {
-	return jalaliCalendarActive;
+	return true;
 }
 
 // Register once. The date-range picker and this helper share the root Day.js instance.
 dayjs.extend(jalaliday as Parameters<typeof dayjs.extend>[0]);
 
-/** Switch the shared date-picker calendar and locale with the selected UI language. */
-export function setCalendarForLanguage(language: string): void {
-	const languageCode = (language || 'en').split('-')[0].toLowerCase();
-	const isPersian = languageCode === 'fa';
-	jalaliCalendarActive = isPersian;
-	dayjs.locale(isPersian ? 'fa' : 'en');
-	(dayjs as CalendarAwareDayjs).calendar(isPersian ? 'jalali' : 'gregory');
+/** Keep the shared date-picker calendar Jalali regardless of the selected UI language. */
+export function setCalendarForLanguage(_language?: string): void {
+	jalaliCalendarActive = true;
+	dayjs.locale('fa');
+	(dayjs as CalendarAwareDayjs).calendar('jalali');
 }
