@@ -32,15 +32,15 @@ html[dir='rtl'] {
   }
 }
 
-html[lang^='fa'] body,
+html[lang^='fa'] body {
+  font-family: 'Vazirmatn', Tahoma, sans-serif;
+}
+
 html[lang^='fa'] button,
 html[lang^='fa'] input,
 html[lang^='fa'] textarea,
-html[lang^='fa'] select,
-html[lang^='fa'] nb-layout,
-html[lang^='fa'] nb-menu,
-html[lang^='fa'] .md-drppicker {
-  font-family: 'Vazirmatn', Tahoma, sans-serif;
+html[lang^='fa'] select {
+  font-family: inherit;
 }
 
 // Persian script must not inherit expanded tracking from Latin-oriented
@@ -51,22 +51,5 @@ html[lang^='fa'] body * {
   word-spacing: normal !important;
 }
 
-// Persian must use Vazirmatn throughout the complete UI, including shared
-// Nebular, Angular Material, form controls, tables, dialogs and third-party
-// component templates. Keep icon-font glyphs on their own font families.
-html[lang^='fa'] body,
-html[lang^='fa'] body
-  :not(.material-icons)
-  :not(.material-icons-outlined)
-  :not(.material-symbols-outlined)
-  :not(.fa)
-  :not(.fas)
-  :not(.far)
-  :not(.fab)
-  :not(.fa-solid)
-  :not(.fa-regular)
-  :not(.fa-brands)
-  :not([class^='icon-'])
-  :not([class*=' icon-']) {
-  font-family: 'Vazirmatn', Tahoma, sans-serif !important;
-}
+// Let icon libraries keep their own font-family declarations. Text inherits
+// Vazirmatn from body; forcing font-family on every descendant breaks icon glyphs.
