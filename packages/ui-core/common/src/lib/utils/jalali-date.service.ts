@@ -13,8 +13,8 @@ dayjs.extend(jalaliday as Parameters<typeof dayjs.extend>[0]);
 const FORMAT_TOKENS = ['yyyy', 'yyy', 'yy', 'MMMM', 'MMM', 'MM', 'M', 'dd', 'd', 'HH', 'H', 'hh', 'h', 'mm', 'm', 'ss', 's', 'a', 'A'];
 
 /**
- * Nebular date service that presents Persian dates in the Jalali calendar while
- * keeping every value as a native Gregorian JavaScript Date for API compatibility.
+ * Nebular date service that always presents dates in the Jalali calendar,
+ * independent of UI language, while preserving native Gregorian Date values for API compatibility.
  */
 @Injectable()
 export class NbJalaliDateService extends NbNativeDateService {
