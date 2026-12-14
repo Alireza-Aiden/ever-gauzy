@@ -12,6 +12,7 @@ import { AkitaNgDevtools } from '@datorama/akita-ngdevtools';
 import {
 	NbChatModule,
 	NbDatepickerModule,
+	NbDateService,
 	NbDialogModule,
 	NbMenuModule,
 	NbSidebarModule,
@@ -61,6 +62,7 @@ import { AppComponent } from './app.component';
 import { appRoutes } from './app.routes';
 import { AppModuleGuard } from './app.module.guard';
 import { initializeSentry } from './sentry';
+import { NbJalaliDateService } from '@gauzy/ui-core/common';
 
 // Initialize Sentry
 if (environment.SENTRY_DSN) {
@@ -149,6 +151,9 @@ const FEATURE_MODULES = [
 		// plugin options (plugin-ui.config.ts, loaded before bootstrap). Not imported here, so taking the module
 		// out of the plugin list removes the catalog and the switcher with it.
 		{ provide: EVER_APPS, useFactory: () => everAppsFromPluginOptions(getPluginUiConfig().plugins) },
+
+		// Use Jalali calendar math for Nebular pickers when Persian is the active UI language.
+		{ provide: NbDateService, useClass: NbJalaliDateService },
 
 		// Angular CDK 21 enables the Popover API for overlays by default (top layer), which causes
 		// Nebular dialogs to render above toasts. Disabling it restores z-index-based stacking.
