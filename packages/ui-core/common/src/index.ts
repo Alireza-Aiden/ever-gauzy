@@ -17,3 +17,4 @@ export * from './lib/utils/safe-url';
 export * from './lib/utils/shared-utils';
 export * from './lib/utils/version-conflict';
 export * from './lib/utils/jalali-calendar';
+export * from './lib/utils/jalali-date.service';
