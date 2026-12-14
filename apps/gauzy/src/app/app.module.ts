@@ -152,7 +152,7 @@ const FEATURE_MODULES = [
 		// out of the plugin list removes the catalog and the switcher with it.
 		{ provide: EVER_APPS, useFactory: () => everAppsFromPluginOptions(getPluginUiConfig().plugins) },
 
-		// Use Jalali calendar math for Nebular pickers when Persian is the active UI language.
+		// Use Jalali calendar math for every Nebular date picker, independent of UI language.
 		{ provide: NbDateService, useClass: NbJalaliDateService },
 
 		// Angular CDK 21 enables the Popover API for overlays by default (top layer), which causes
