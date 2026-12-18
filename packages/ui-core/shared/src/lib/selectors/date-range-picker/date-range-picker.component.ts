@@ -57,6 +57,8 @@ type JalaliDayjs = dayjs.Dayjs & {
 
 function installJalaliDateRangePickerRenderer(): void {
 	dayjs.extend(jalaliday as Parameters<typeof dayjs.extend>[0]);
+	(dayjs as any).calendar('jalali');
+	dayjs.locale('fa');
 
 	const prototype = NgxDateRangePickerComponent.prototype as any;
 	if (prototype.__gauzyJalaliCalendarRenderer) {
