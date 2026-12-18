@@ -218,6 +218,9 @@ export class DateRangePickerComponent extends TranslationBaseComponent implement
 	public organization: IOrganization;
 	public maxDate: string;
 	public minDate: string;
+	/** Native Date values keep Gregorian instants intact when the Jalali Day.js picker parses its bounds. */
+	public pickerMaxDate: Date | null = null;
+	public pickerMinDate: Date | null = null;
 	public futureDateAllowed: boolean;
 	public ranges: DateRanges; // Define ngx-daterangepicker-material range configuration
 	private readonly dates$: BehaviorSubject<IDateRangePicker> = this._dateRangePickerBuilderService.dates$; // Default selected date picker ranges
@@ -598,12 +601,18 @@ export class DateRangePickerComponent extends TranslationBaseComponent implement
 		// Where future dates are disallowed, `setFutureStrategy` has set `maxDate` to today: presets end there.
 		// Where past dates are, `setPastStrategy` has set `minDate` to today: presets start there, and the
 		// ones already over ("Yesterday", "Last Year", …) are not offered.
-		this.ranges = buildPresetRanges(
+		const presetRanges = buildPresetRanges(
 			units,
 			moment(),
 			this.maxDate ? moment(this.maxDate) : null,
 			this.minDate ? moment(this.minDate) : null
 		);
+		// The library parses Moment objects by their formatted text. With its default calendar set
+		// to Jalali, that Gregorian text would be misread as a Jalali date. Native Dates preserve
+		// the actual instant and are converted to Jalali by the picker's own Day.js instance.
+		this.ranges = Object.fromEntries(
+			Object.entries(presetRanges).map(([label, [start, end]]) => [label, [start.toDate(), end.toDate()]])
+		) as unknown as DateRanges;
 	}
 
 	/**
@@ -616,10 +625,12 @@ export class DateRangePickerComponent extends TranslationBaseComponent implement
 		if (this.hasFutureStrategy()) {
 			// Future dates are allowed; no maximum date limit
 			this.maxDate = null;
+			this.pickerMaxDate = null;
 		} else {
 			// Future dates are disallowed; set maxDate to today
 			const today = moment();
 			this.maxDate = today.format();
+			this.pickerMaxDate = today.toDate();
 
 			// If the selected end date is today or in the future, adjust it to today
 			if (this.isSameOrAfterDay(this.selectedDateRange.endDate)) {
@@ -639,10 +650,13 @@ export class DateRangePickerComponent extends TranslationBaseComponent implement
 	private setPastStrategy(): void {
 		if (this.hasPastStrategy()) {
 			// Past dates are disallowed; set minDate to today
-			this.minDate = moment().format();
+			const today = moment();
+			this.minDate = today.format();
+			this.pickerMinDate = today.toDate();
 		} else {
 			// Past dates are allowed; no minimum date limit
 			this.minDate = null;
+			this.pickerMinDate = null;
 		}
 	}
 
