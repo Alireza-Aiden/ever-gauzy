@@ -10,7 +10,6 @@ import {
 } from 'ngx-daterangepicker-material';
 import moment from 'moment';
 import dayjs, { Dayjs } from 'dayjs/esm';
-import faLocale from 'dayjs/locale/fa';
 import jalaliday from 'jalaliday/dayjs';
 import { NbLayoutDirectionService } from '@nebular/theme';
 import { TranslateService } from '@ngx-translate/core';
@@ -60,7 +59,6 @@ function installJalaliDateRangePickerRenderer(): void {
 	dayjs.extend(jalaliday as Parameters<typeof dayjs.extend>[0]);
 	// ngx-daterangepicker-material imports `dayjs/esm`, a distinct module instance from `dayjs`.
 	// Register Persian locale and Jalaliday on this exact instance so the picker sees them too.
-	dayjs.locale(faLocale as any, null, true);
 	dayjs.locale('fa');
 	(dayjs as any).calendar('jalali');
 	dayjs.locale('fa');
