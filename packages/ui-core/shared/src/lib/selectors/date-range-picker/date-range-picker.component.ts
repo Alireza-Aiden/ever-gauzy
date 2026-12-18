@@ -9,6 +9,8 @@ import {
 	LocaleConfig
 } from 'ngx-daterangepicker-material';
 import moment from 'moment';
+import dayjs, { Dayjs } from 'dayjs/esm';
+import jalaliday from 'jalaliday/dayjs';
 import { NbLayoutDirectionService } from '@nebular/theme';
 import { TranslateService } from '@ngx-translate/core';
 import { IDateRangePicker, IOrganization, ITimeLogFilters, WeekDaysEnum } from '@gauzy/contracts';
@@ -41,6 +43,185 @@ import {
 import { DateRangeClicked, DateRanges, TimePeriod } from './date-picker.interface';
 import { TimeZoneService } from '../../timesheet/gauzy-filters/timezone-filter';
 
+/**
+ * ngx-daterangepicker-material 22.2.0 builds its month grid with
+ * `new Date(year, month)`. That is Gregorian-only and cannot represent a
+ * Jalali month. Keep its public picker API, but replace that one renderer with
+ * calendar-aware Day.js arithmetic. The picked values remain real Date
+ * instants; toPickerRange() converts the emitted Jalali Day.js values back to
+ * Gregorian wall-clock dates before they reach Gauzy/API filters.
+ */
+const JALALI_MONTH_NAMES = [
+	'فروردین',
+	'اردیبهشت',
+	'خرداد',
+	'تیر',
+	'مرداد',
+	'شهریور',
+	'مهر',
+	'آبان',
+	'آذر',
+	'دی',
+	'بهمن',
+	'اسفند'
+];
+
+const JALALI_WEEKDAY_NAMES = ['ی', 'د', 'س', 'چ', 'پ', 'ج', 'ش'];
+
+type JalaliDayjs = Dayjs & {
+	calendar(calendar: 'jalali' | 'gregory'): JalaliDayjs;
+};
+
+function installJalaliDateRangePickerRenderer(): void {
+	dayjs.extend(jalaliday as Parameters<typeof dayjs.extend>[0]);
+	// ngx-daterangepicker-material imports `dayjs/esm`, a distinct module instance from `dayjs`.
+	// Register Persian locale and Jalaliday on this exact instance so the picker sees them too.
+	dayjs.locale('fa');
+	(dayjs as any).calendar('jalali');
+	dayjs.locale('fa');
+
+	const prototype = NgxDateRangePickerComponent.prototype as any;
+	if (prototype.__gauzyJalaliCalendarRenderer) {
+		return;
+	}
+	prototype.__gauzyJalaliCalendarRenderer = true;
+
+	prototype.renderCalendar = function (side: 'left' | 'right'): void {
+		const picker = this as any;
+		const mainCalendar = side === 'left' ? picker.leftCalendar : picker.rightCalendar;
+		const jalaliMonth = (mainCalendar.month as JalaliDayjs).calendar('jalali');
+
+		const month = jalaliMonth.month();
+		const year = jalaliMonth.year();
+		const hour = jalaliMonth.hour();
+		const minute = jalaliMonth.minute();
+		const second = jalaliMonth.second();
+
+		const daysInMonth = jalaliMonth.daysInMonth();
+		const firstDay = jalaliMonth.startOf('month');
+		const lastDay = jalaliMonth.endOf('month');
+		const previousMonthLastDay = firstDay.subtract(1, 'day');
+		const lastMonth = previousMonthLastDay.month();
+		const lastYear = previousMonthLastDay.year();
+		const daysInLastMonth = previousMonthLastDay.daysInMonth();
+		const dayOfWeek = firstDay.day();
+
+		const calendar: any = [];
+		calendar.firstDay = firstDay;
+		calendar.lastDay = lastDay;
+		for (let row = 0; row < 6; row++) {
+			calendar[row] = [];
+		}
+
+		const firstDayOffset = (dayOfWeek - picker.locale.firstDay + 7) % 7;
+		let currentDate = firstDay.subtract(firstDayOffset, 'day').hour(12).minute(minute).second(second);
+
+		const minDate = picker.minDate ? (picker.minDate as JalaliDayjs).calendar('jalali') : null;
+		const maxDate = picker.maxDate ? (picker.maxDate as JalaliDayjs).calendar('jalali') : null;
+
+		for (let index = 0, column = 0, row = 0; index < 42; index++, column++) {
+			if (index > 0 && column % 7 === 0) {
+				column = 0;
+				row++;
+			}
+
+			let cellDate = currentDate.clone().hour(hour).minute(minute).second(second);
+			if (
+				minDate &&
+				cellDate.format('YYYY-MM-DD') === minDate.format('YYYY-MM-DD') &&
+				cellDate.isBefore(picker.minDate) &&
+				side === 'left'
+			) {
+				cellDate = minDate.clone();
+			}
+			if (
+				maxDate &&
+				cellDate.format('YYYY-MM-DD') === maxDate.format('YYYY-MM-DD') &&
+				cellDate.isAfter(picker.maxDate) &&
+				side === 'right'
+			) {
+				cellDate = maxDate.clone();
+			}
+
+			calendar[row][column] = cellDate;
+			currentDate = currentDate.add(1, 'day').hour(12);
+		}
+
+		if (side === 'left') {
+			picker.leftCalendar.calendar = calendar;
+		} else {
+			picker.rightCalendar.calendar = calendar;
+		}
+
+		let minSelectableDate = side === 'left' ? picker.minDate : picker.startDate;
+		let maxSelectableDate = picker.maxDate;
+
+		if (picker.endDate === null && picker.dateLimit) {
+			const maxLimit = picker.startDate.clone().add(picker.dateLimit, 'day').endOf('day');
+			if (!maxSelectableDate || maxLimit.isBefore(maxSelectableDate)) {
+				maxSelectableDate = maxLimit;
+			}
+			if (picker.customRangeDirection) {
+				minSelectableDate = picker.minDate;
+				const minLimit = picker.startDate.clone().subtract(picker.dateLimit, 'day').endOf('day');
+				if (!minSelectableDate || minLimit.isAfter(minSelectableDate)) {
+					minSelectableDate = minLimit;
+				}
+			}
+		}
+
+		picker.calendarVariables[side] = {
+			month,
+			year,
+			hour,
+			minute,
+			second,
+			daysInMonth,
+			firstDay,
+			lastDay,
+			lastMonth,
+			lastYear,
+			daysInLastMonth,
+			dayOfWeek,
+			calRows: Array.from(Array(6).keys()),
+			calCols: Array.from(Array(7).keys()),
+			classes: {},
+			tooltiptext: {},
+			minDate: minSelectableDate,
+			maxDate: maxSelectableDate,
+			calendar
+		};
+
+		if (picker.showDropdowns) {
+			const currentMonth = calendar[1][1].month();
+			const currentYear = calendar[1][1].year();
+			const realCurrentYear = (dayjs() as JalaliDayjs).calendar('jalali').year();
+			const maxYear = (maxSelectableDate && (maxSelectableDate as JalaliDayjs).calendar('jalali').year()) || realCurrentYear + 5;
+			const minYear = (minSelectableDate && (minSelectableDate as JalaliDayjs).calendar('jalali').year()) || realCurrentYear - 50;
+			const years: number[] = [];
+			for (let value = minYear; value <= maxYear; value++) {
+				years.push(value);
+			}
+			picker.calendarVariables[side].dropdowns = {
+				currentMonth,
+				currentYear,
+				maxYear,
+				minYear,
+				inMinYear: currentYear === minYear,
+				inMaxYear: currentYear === maxYear,
+				monthArrays: Array.from(Array(12).keys()),
+				yearArrays: years
+			};
+		}
+
+		picker.buildCells(calendar, side);
+	};
+}
+
+installJalaliDateRangePickerRenderer();
+
+
+
 @UntilDestroy({ checkProperties: true })
 @Component({
 	selector: 'ngx-date-range-picker',
@@ -54,6 +235,9 @@ export class DateRangePickerComponent extends TranslationBaseComponent implement
 	public organization: IOrganization;
 	public maxDate: string;
 	public minDate: string;
+	/** Native Date values keep Gregorian instants intact when the Jalali Day.js picker parses its bounds. */
+	public pickerMaxDate: Date | null = null;
+	public pickerMinDate: Date | null = null;
 	public futureDateAllowed: boolean;
 	public ranges: DateRanges; // Define ngx-daterangepicker-material range configuration
 	private readonly dates$: BehaviorSubject<IDateRangePicker> = this._dateRangePickerBuilderService.dates$; // Default selected date picker ranges
@@ -140,7 +324,7 @@ export class DateRangePickerComponent extends TranslationBaseComponent implement
 			// Default to locale's first day of the week if value is null or undefined
 			this._firstDayOfWeek = moment.localeData().firstDayOfWeek();
 		}
-		this.locale.firstDay = this._firstDayOfWeek;
+		this.locale.firstDay = this.translateService.getCurrentLang()?.split('-')[0] === 'fa' ? 6 : this._firstDayOfWeek;
 	}
 	get firstDayOfWeek(): number {
 		return this._firstDayOfWeek;
@@ -261,7 +445,36 @@ export class DateRangePickerComponent extends TranslationBaseComponent implement
 		super(translateService);
 	}
 
+	private updateLocale(language: string): void {
+		const languageCode = (language || 'en').split('-')[0].toLowerCase();
+		const isPersian = languageCode === 'fa';
+		const isRtl = ['fa', 'ar', 'he'].includes(languageCode);
+		const format = isPersian ? 'YYYY/MM/DD' : this.locale.format || 'DD.MM.YYYY';
+
+		this.locale = {
+			...this.locale,
+			direction: isRtl ? 'rtl' : 'ltr',
+			format,
+			displayFormat: format,
+			locale: 'fa',
+			monthNames: JALALI_MONTH_NAMES,
+			daysOfWeek: JALALI_WEEKDAY_NAMES,
+			separator: isPersian ? ' تا ' : ' - ',
+			applyLabel: isPersian ? 'اعمال' : 'Apply',
+			cancelLabel: isPersian ? 'انصراف' : 'Cancel',
+			clearLabel: isPersian ? 'پاک کردن' : 'Clear',
+			customRangeLabel: isPersian ? 'بازه سفارشی' : 'Custom range',
+			weekLabel: isPersian ? 'هفته' : 'W',
+			firstDay: 6
+		};
+	}
+
 	ngOnInit(): void {
+		this.updateLocale(this.translateService.getCurrentLang() ?? 'en');
+		this.translateService.onLangChange
+			.pipe(tap(({ lang }) => this.updateLocale(lang)), untilDestroyed(this))
+			.subscribe();
+
 		const storeOrganization$ = this._store.selectedOrganization$;
 		const storeDatePickerConfig$ = this._dateRangePickerBuilderService.datePickerConfig$;
 		// This pipeline consumes ONLY `unit_of_time` from the query string. The raw
@@ -407,12 +620,18 @@ export class DateRangePickerComponent extends TranslationBaseComponent implement
 		// Where future dates are disallowed, `setFutureStrategy` has set `maxDate` to today: presets end there.
 		// Where past dates are, `setPastStrategy` has set `minDate` to today: presets start there, and the
 		// ones already over ("Yesterday", "Last Year", …) are not offered.
-		this.ranges = buildPresetRanges(
+		const presetRanges = buildPresetRanges(
 			units,
 			moment(),
 			this.maxDate ? moment(this.maxDate) : null,
 			this.minDate ? moment(this.minDate) : null
 		);
+		// The library parses Moment objects by their formatted text. With its default calendar set
+		// to Jalali, that Gregorian text would be misread as a Jalali date. Native Dates preserve
+		// the actual instant and are converted to Jalali by the picker's own Day.js instance.
+		this.ranges = Object.fromEntries(
+			Object.entries(presetRanges).map(([label, [start, end]]) => [label, [start.toDate(), end.toDate()]])
+		) as unknown as DateRanges;
 	}
 
 	/**
@@ -425,10 +644,12 @@ export class DateRangePickerComponent extends TranslationBaseComponent implement
 		if (this.hasFutureStrategy()) {
 			// Future dates are allowed; no maximum date limit
 			this.maxDate = null;
+			this.pickerMaxDate = null;
 		} else {
 			// Future dates are disallowed; set maxDate to today
 			const today = moment();
 			this.maxDate = today.format();
+			this.pickerMaxDate = today.toDate();
 
 			// If the selected end date is today or in the future, adjust it to today
 			if (this.isSameOrAfterDay(this.selectedDateRange.endDate)) {
@@ -448,10 +669,13 @@ export class DateRangePickerComponent extends TranslationBaseComponent implement
 	private setPastStrategy(): void {
 		if (this.hasPastStrategy()) {
 			// Past dates are disallowed; set minDate to today
-			this.minDate = moment().format();
+			const today = moment();
+			this.minDate = today.format();
+			this.pickerMinDate = today.toDate();
 		} else {
 			// Past dates are allowed; no minimum date limit
 			this.minDate = null;
+			this.pickerMinDate = null;
 		}
 	}
 

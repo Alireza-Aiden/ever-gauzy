@@ -12,6 +12,7 @@ import { AkitaNgDevtools } from '@datorama/akita-ngdevtools';
 import {
 	NbChatModule,
 	NbDatepickerModule,
+	NbDateService,
 	NbDialogModule,
 	NbMenuModule,
 	NbSidebarModule,
@@ -35,7 +36,7 @@ import { getPluginUiConfig } from '@gauzy/plugin-ui';
 import { PostHogModule } from '@gauzy/plugin-posthog-ui';
 import { GAUZY_ENV, environment } from '@gauzy/ui-config';
 import { UiCoreModule } from '@gauzy/ui-core';
-import { CommonModule, EVER_APPS, everAppsFromPluginOptions } from '@gauzy/ui-core/common';
+import { CommonModule, EVER_APPS, everAppsFromPluginOptions, setCalendarForLanguage } from '@gauzy/ui-core/common';
 import {
 	APIInterceptor,
 	AppInitService,
@@ -61,6 +62,7 @@ import { AppComponent } from './app.component';
 import { appRoutes } from './app.routes';
 import { AppModuleGuard } from './app.module.guard';
 import { initializeSentry } from './sentry';
+import { NbJalaliDateService } from '@gauzy/ui-core/common';
 
 // Initialize Sentry
 if (environment.SENTRY_DSN) {
@@ -149,6 +151,9 @@ const FEATURE_MODULES = [
 		// plugin options (plugin-ui.config.ts, loaded before bootstrap). Not imported here, so taking the module
 		// out of the plugin list removes the catalog and the switcher with it.
 		{ provide: EVER_APPS, useFactory: () => everAppsFromPluginOptions(getPluginUiConfig().plugins) },
+
+		// Use Jalali calendar math for every Nebular date picker, independent of UI language.
+		{ provide: NbDateService, useClass: NbJalaliDateService },
 
 		// Angular CDK 21 enables the Popover API for overlays by default (top layer), which causes
 		// Nebular dialogs to render above toasts. Disabling it restores z-index-based stacking.
@@ -256,6 +261,9 @@ export class AppModule {
 
 	constructor() {
 		console.log(`Angular Version: ${VERSION.full}`);
+
+		// Initialize the Jalali calendar before any UI language is selected.
+		setCalendarForLanguage();
 
 		// Initialize UI languages and Update Locale
 		this.initializeUiLanguagesAndLocale();

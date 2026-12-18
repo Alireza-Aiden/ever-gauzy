@@ -4,6 +4,7 @@ import { IGetReportCategory, IOrganization, IReport, IReportCategory, Permission
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { filter, tap } from 'rxjs/operators';
 import { chain } from 'underscore';
+import { TranslateService } from '@ngx-translate/core';
 import { Store } from '@gauzy/ui-core/core';
 import { ReportService } from '../report.service';
 
@@ -14,6 +15,107 @@ const MENU_FILTERS: ReportMenuFilter[] = ['all', 'shown', 'hidden'];
 
 /** How long the search waits after the last keystroke before it writes the URL. */
 const SEARCH_URL_DELAY_MS = 300;
+/** Stable translations for the built-in report catalogue; API names remain unchanged for custom reports. */
+const REPORT_CATALOG_TRANSLATIONS = {
+  "categories": {
+    "Time Tracking": "REPORT_PAGE.CATALOG.CATEGORIES.TIME_TRACKING",
+    "Payments": "REPORT_PAGE.CATALOG.CATEGORIES.PAYMENTS",
+    "Time Off": "REPORT_PAGE.CATALOG.CATEGORIES.TIME_OFF",
+    "Invoicing": "REPORT_PAGE.CATALOG.CATEGORIES.INVOICING",
+    "Platform": "REPORT_PAGE.CATALOG.CATEGORIES.PLATFORM"
+  },
+  "reports": {
+    "time-activity": {
+      "name": "REPORT_PAGE.CATALOG.REPORTS.TIME_ACTIVITY",
+      "description": "REPORT_PAGE.CATALOG.DESCRIPTIONS.TIME_ACTIVITY"
+    },
+    "weekly": {
+      "name": "REPORT_PAGE.CATALOG.REPORTS.WEEKLY",
+      "description": "REPORT_PAGE.CATALOG.DESCRIPTIONS.WEEKLY"
+    },
+    "apps-urls": {
+      "name": "REPORT_PAGE.CATALOG.REPORTS.APPS_URLS",
+      "description": "REPORT_PAGE.CATALOG.DESCRIPTIONS.APPS_URLS"
+    },
+    "manual-time-edits": {
+      "name": "REPORT_PAGE.CATALOG.REPORTS.MANUAL_TIME_EDITS",
+      "description": "REPORT_PAGE.CATALOG.DESCRIPTIONS.MANUAL_TIME_EDITS"
+    },
+    "expense": {
+      "name": "REPORT_PAGE.CATALOG.REPORTS.EXPENSE",
+      "description": "REPORT_PAGE.CATALOG.DESCRIPTIONS.EXPENSE"
+    },
+    "amounts-owed": {
+      "name": "REPORT_PAGE.CATALOG.REPORTS.AMOUNTS_OWED",
+      "description": "REPORT_PAGE.CATALOG.DESCRIPTIONS.AMOUNTS_OWED"
+    },
+    "payments": {
+      "name": "REPORT_PAGE.CATALOG.REPORTS.PAYMENTS",
+      "description": "REPORT_PAGE.CATALOG.DESCRIPTIONS.PAYMENTS"
+    },
+    "weekly-limits": {
+      "name": "REPORT_PAGE.CATALOG.REPORTS.WEEKLY_LIMITS",
+      "description": "REPORT_PAGE.CATALOG.DESCRIPTIONS.WEEKLY_LIMITS"
+    },
+    "daily-limits": {
+      "name": "REPORT_PAGE.CATALOG.REPORTS.DAILY_LIMITS",
+      "description": "REPORT_PAGE.CATALOG.DESCRIPTIONS.DAILY_LIMITS"
+    },
+    "project-budgets": {
+      "name": "REPORT_PAGE.CATALOG.REPORTS.PROJECT_BUDGETS",
+      "description": "REPORT_PAGE.CATALOG.DESCRIPTIONS.PROJECT_BUDGETS"
+    },
+    "client-budgets": {
+      "name": "REPORT_PAGE.CATALOG.REPORTS.CLIENT_BUDGETS",
+      "description": "REPORT_PAGE.CATALOG.DESCRIPTIONS.CLIENT_BUDGETS"
+    },
+    "background-runs": {
+      "name": "REPORT_PAGE.CATALOG.REPORTS.BACKGROUND_RUNS",
+      "description": "REPORT_PAGE.CATALOG.DESCRIPTIONS.BACKGROUND_RUNS"
+    },
+    "report-usage": {
+      "name": "REPORT_PAGE.CATALOG.REPORTS.REPORT_USAGE",
+      "description": "REPORT_PAGE.CATALOG.DESCRIPTIONS.REPORT_USAGE"
+    },
+    "schedule-deliveries": {
+      "name": "REPORT_PAGE.CATALOG.REPORTS.SCHEDULE_DELIVERIES",
+      "description": "REPORT_PAGE.CATALOG.DESCRIPTIONS.SCHEDULE_DELIVERIES"
+    },
+    "plugin-contributions": {
+      "name": "REPORT_PAGE.CATALOG.REPORTS.PLUGIN_CONTRIBUTIONS",
+      "description": "REPORT_PAGE.CATALOG.DESCRIPTIONS.PLUGIN_CONTRIBUTIONS"
+    },
+    "job-activity": {
+      "name": "REPORT_PAGE.CATALOG.REPORTS.JOB_ACTIVITY",
+      "description": "REPORT_PAGE.CATALOG.DESCRIPTIONS.JOB_ACTIVITY"
+    },
+    "notifications-by-kind": {
+      "name": "REPORT_PAGE.CATALOG.REPORTS.NOTIFICATIONS_BY_KIND",
+      "description": "REPORT_PAGE.CATALOG.DESCRIPTIONS.NOTIFICATIONS_BY_KIND"
+    },
+    "email-activity": {
+      "name": "REPORT_PAGE.CATALOG.REPORTS.EMAIL_ACTIVITY",
+      "description": "REPORT_PAGE.CATALOG.DESCRIPTIONS.EMAIL_ACTIVITY"
+    },
+    "sign-in-activity": {
+      "name": "REPORT_PAGE.CATALOG.REPORTS.SIGN_IN_ACTIVITY",
+      "description": "REPORT_PAGE.CATALOG.DESCRIPTIONS.SIGN_IN_ACTIVITY"
+    },
+    "users-and-members": {
+      "name": "REPORT_PAGE.CATALOG.REPORTS.USERS_AND_MEMBERS",
+      "description": "REPORT_PAGE.CATALOG.DESCRIPTIONS.USERS_AND_MEMBERS"
+    },
+    "parties-addresses-and-people": {
+      "name": "REPORT_PAGE.CATALOG.REPORTS.PARTIES_ADDRESSES_PEOPLE",
+      "description": "REPORT_PAGE.CATALOG.DESCRIPTIONS.PARTIES_ADDRESSES_PEOPLE"
+    },
+    "open-work-items": {
+      "name": "REPORT_PAGE.CATALOG.REPORTS.OPEN_WORK_ITEMS",
+      "description": "REPORT_PAGE.CATALOG.DESCRIPTIONS.OPEN_WORK_ITEMS"
+    }
+  }
+} as const;
+
 
 /** How many reports each option of the two selects would show. */
 export interface ReportOptionCounts {
@@ -40,11 +142,11 @@ function normalize(value: string): string {
 }
 
 /** Every search word has to appear in the report's name, description or category name, in any order. */
-function matchesSearch(report: IReport, category: IReportCategory, terms: string[]): boolean {
+function matchesSearch(report: IReport, category: IReportCategory, terms: string[], localizedText = ''): boolean {
 	if (!terms.length) {
 		return true;
 	}
-	const haystack = `${normalize(report.name)} ${normalize(report.description)} ${normalize(category.name)}`;
+	const haystack = normalize(`${report.name} ${report.description} ${category.name} ${localizedText}`);
 	return terms.every((term) => haystack.includes(term));
 }
 
@@ -102,7 +204,13 @@ export class AllReportComponent implements OnInit, OnDestroy {
 			.map((category) => ({
 				...category,
 				reports: (category.reports || []).filter(
-					(report) => matchesSearch(report, category, terms) && matchesMenu(report, menuFilter)
+					(report) =>
+						matchesSearch(
+							report,
+							category,
+							terms,
+							`${this.reportLabel(report)} ${this.reportDescription(report)} ${this.categoryLabel(category)}`
+						) && matchesMenu(report, menuFilter)
 				)
 			}))
 			.filter((category) => category.reports.length > 0);
@@ -153,7 +261,10 @@ export class AllReportComponent implements OnInit, OnDestroy {
 
 	/** The picked category's name for the select's trigger, or `null` for all of them. */
 	public readonly selectedCategoryName = computed(
-		() => this.reportCategories().find((category) => category.id === this.categoryId())?.name ?? null
+		() => {
+			const category = this.reportCategories().find((item) => item.id === this.categoryId());
+			return category ? this.categoryLabel(category) : null;
+		}
 	);
 
 	/** True while any filter narrows the list. */
@@ -174,11 +285,30 @@ export class AllReportComponent implements OnInit, OnDestroy {
 	private categoriesReady = false;
 
 	constructor(
+		private readonly translateService: TranslateService,
 		private readonly reportService: ReportService,
 		private readonly store: Store,
 		private readonly route: ActivatedRoute,
 		private readonly router: Router
 	) {}
+
+	/** Translate the built-in category labels without changing API or database values. */
+	categoryLabel(category: IReportCategory): string {
+		const key = REPORT_CATALOG_TRANSLATIONS.categories[category?.name as keyof typeof REPORT_CATALOG_TRANSLATIONS.categories];
+		return key ? this.translateService.instant(key) : category?.name ?? '';
+	}
+
+	/** Translate built-in report titles by their stable slug; custom reports keep their saved name. */
+	reportLabel(report: IReport): string {
+		const key = REPORT_CATALOG_TRANSLATIONS.reports[report?.slug as keyof typeof REPORT_CATALOG_TRANSLATIONS.reports]?.name;
+		return key ? this.translateService.instant(key) : report?.name ?? '';
+	}
+
+	/** Translate built-in report descriptions; preserve organization-authored descriptions. */
+	reportDescription(report: IReport): string {
+		const key = REPORT_CATALOG_TRANSLATIONS.reports[report?.slug as keyof typeof REPORT_CATALOG_TRANSLATIONS.reports]?.description;
+		return key ? this.translateService.instant(key) : report?.description ?? '';
+	}
 
 	ngOnInit(): void {
 		// Not a one-off snapshot: the router reuses this component when only the

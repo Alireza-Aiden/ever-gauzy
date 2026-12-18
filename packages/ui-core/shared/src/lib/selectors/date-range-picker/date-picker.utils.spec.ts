@@ -1,6 +1,7 @@
 import moment from 'moment';
 import 'moment-timezone';
 import dayjs from 'dayjs';
+import jalaliday from 'jalaliday/dayjs';
 import utc from 'dayjs/plugin/utc';
 import {
 	buildPresetRanges,
@@ -18,6 +19,7 @@ import {
 import { DateRangeKeyEnum } from './date-picker.interface';
 
 dayjs.extend(utc);
+dayjs.extend(jalaliday as any);
 
 /**
  * The precedence rule the header picker applies to decide which unit it runs at. It is exercised
@@ -174,6 +176,32 @@ describe('toLocalPickerMoment — the picked day is read off the wall clock, nev
 	});
 });
 
+describe('Jalali picker dates — API filters keep Gregorian instants', () => {
+	it('converts a Jalali Day.js value back to the same Gregorian local date and time', () => {
+		const original = dayjs(new Date(2025, 2, 21, 14, 35, 42, 123));
+		const jalali = original.calendar('jalali');
+		const converted = toLocalPickerMoment(jalali as never);
+
+		expect(jalali.year()).not.toBe(original.year());
+		expect(converted.valueOf()).toBe(original.valueOf());
+		expect(converted.format(WALL_CLOCK)).toBe('2025-03-21T14:35:42.123');
+	});
+
+	it('writes selected Jalali dates back as native Gregorian Dates', () => {
+		const originalStart = dayjs(new Date(2025, 2, 21, 0, 0, 0, 0));
+		const originalEnd = dayjs(new Date(2025, 2, 22, 23, 59, 59, 999));
+		const range = toPickerDateRange({
+			startDate: originalStart.calendar('jalali'),
+			endDate: originalEnd.calendar('jalali')
+		});
+
+		expect(range.startDate).toBeInstanceOf(Date);
+		expect(range.endDate).toBeInstanceOf(Date);
+		expect((range.startDate as Date).getTime()).toBe(originalStart.valueOf());
+		expect((range.endDate as Date).getTime()).toBe(originalEnd.valueOf());
+	});
+});
+
 describe('toPickerRange — the days the user clicked are the days selected', () => {
 	afterEach(() => jest.useRealTimers());
 
@@ -254,7 +282,7 @@ describe('toPickerRange — the days the user clicked are the days selected', ()
 		const picked = { startDate: v22('2026-10-07T00:00:00.000'), endDate: v22('2026-10-07T23:59:59.999') };
 
 		// The first day of the week follows the moment locale, so the expectation asks moment for it.
-		const weekStart = moment(local(2026, 9, 7)).startOf('week');
+		const weekStart = moment(local(2026, 9, 7)).locale('fa').startOf('week');
 		const weekEnd = moment(local(2026, 9, 7)).endOf('week');
 		const week = toPickerRange(picked, true, 'week');
 		expect(week.startDate.valueOf()).toBe(weekStart.valueOf());
@@ -351,7 +379,7 @@ describe('buildPresetRanges — the menu offers whole days, weeks, months and ye
 	it('keeps the day, week and month presets the menu always offered', () => {
 		const ranges = buildPresetRanges(PRESET_UNITS_OF_TIME, NOW);
 		// The first day of the week follows the moment locale, so the expectation asks moment for it.
-		const weekStart = NOW.clone().startOf('week');
+		const weekStart = NOW.clone().locale('fa').startOf('week');
 
 		expect(span(ranges[DateRangeKeyEnum.TODAY])).toEqual(['2026-09-23', '2026-09-23']);
 		expect(span(ranges[DateRangeKeyEnum.YESTERDAY])).toEqual(['2026-09-22', '2026-09-22']);

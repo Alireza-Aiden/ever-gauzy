@@ -1,4 +1,5 @@
 import moment from 'moment';
+import 'moment/locale/fa';
 import { IDateRangePicker, ISelectedDateRange, ITimeLogFilters, WeekDaysEnum } from '@gauzy/contracts';
 import { DateRangeKeyEnum, DateRanges, TimePeriod } from './date-picker.interface';
 
@@ -108,14 +109,18 @@ export function toLocalPickerMoment(date: PickerDate | null | undefined): moment
 	if (!isWallClockDate(date) || !date.isValid()) {
 		return null;
 	}
+	const calendarAware = date as WallClockDate & { calendar?: (calendar: 'gregory') => WallClockDate };
+	const wallClock = !moment.isMoment(date) && typeof calendarAware.calendar === 'function'
+		? calendarAware.calendar('gregory')
+		: date;
 	return moment([
-		date.year(),
-		date.month(),
-		date.date(),
-		date.hour(),
-		date.minute(),
-		date.second(),
-		date.millisecond()
+		wallClock.year(),
+		wallClock.month(),
+		wallClock.date(),
+		wallClock.hour(),
+		wallClock.minute(),
+		wallClock.second(),
+		wallClock.millisecond()
 	]);
 }
 
@@ -141,10 +146,11 @@ export function toPickerRange(
 	}
 
 	if (isLockDatePicker) {
-		return {
-			startDate: startDate.clone().startOf(unitOfTime),
-			endDate: startDate.clone().endOf(unitOfTime)
-		};
+		// The shared picker is Jalali, whose week starts on Saturday. Moment defaults to Sunday
+		// unless the Persian locale is applied explicitly, so locked week filters must use fa too.
+		const unitStart = startDate.clone().locale('fa').startOf(unitOfTime);
+		const unitEnd = startDate.clone().locale('fa').endOf(unitOfTime);
+		return { startDate: unitStart, endDate: unitEnd };
 	}
 
 	return {
@@ -185,8 +191,16 @@ export function isCustomDateRange(
 	const start = moment(range.startDate).format(day);
 	const end = moment(range.endDate).format(day);
 
+	const formatGregorian = (date: PresetDate): string => {
+		const calendarAware = date as PresetDate & { calendar?: (calendar: 'gregory') => PresetDate };
+		const gregorian = !moment.isMoment(date) && typeof calendarAware.calendar === 'function'
+			? calendarAware.calendar('gregory')
+			: date;
+		return gregorian.format(day);
+	};
+
 	return !Object.values(presets).some(
-		([presetStart, presetEnd]) => presetStart.format(day) === start && presetEnd.format(day) === end
+		([presetStart, presetEnd]) => formatGregorian(presetStart) === start && formatGregorian(presetEnd) === end
 	);
 }
 
@@ -344,7 +358,7 @@ export function buildPresetRanges(
 		}
 
 		const [currentKey, lastKey] = presets;
-		const current = now.clone().startOf(unit);
+		const current = now.clone().locale(unit === 'week' ? 'fa' : now.locale()).startOf(unit);
 		const last = current.clone().subtract(1, unit);
 
 		addPreset(ranges, currentKey, wholeUnit(current, unit, maxDate), minDate);
