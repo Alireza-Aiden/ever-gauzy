@@ -465,7 +465,7 @@ export class DateRangePickerComponent extends TranslationBaseComponent implement
 			clearLabel: isPersian ? 'پاک کردن' : 'Clear',
 			customRangeLabel: isPersian ? 'بازه سفارشی' : 'Custom range',
 			weekLabel: isPersian ? 'هفته' : 'W',
-			firstDay: isPersian ? 6 : this._firstDayOfWeek
+			firstDay: 6
 		};
 	}
 
