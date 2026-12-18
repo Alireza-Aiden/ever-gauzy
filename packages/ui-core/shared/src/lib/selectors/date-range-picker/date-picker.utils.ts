@@ -1,4 +1,5 @@
 import moment from 'moment';
+import 'moment/locale/fa';
 import { IDateRangePicker, ISelectedDateRange, ITimeLogFilters, WeekDaysEnum } from '@gauzy/contracts';
 import { DateRangeKeyEnum, DateRanges, TimePeriod } from './date-picker.interface';
 
@@ -145,10 +146,11 @@ export function toPickerRange(
 	}
 
 	if (isLockDatePicker) {
-		return {
-			startDate: startDate.clone().startOf(unitOfTime),
-			endDate: startDate.clone().endOf(unitOfTime)
-		};
+		// The shared picker is Jalali, whose week starts on Saturday. Moment defaults to Sunday
+		// unless the Persian locale is applied explicitly, so locked week filters must use fa too.
+		const unitStart = startDate.clone().locale('fa').startOf(unitOfTime);
+		const unitEnd = startDate.clone().locale('fa').endOf(unitOfTime);
+		return { startDate: unitStart, endDate: unitEnd };
 	}
 
 	return {
@@ -356,7 +358,7 @@ export function buildPresetRanges(
 		}
 
 		const [currentKey, lastKey] = presets;
-		const current = now.clone().startOf(unit);
+		const current = now.clone().locale(unit === 'week' ? 'fa' : now.locale()).startOf(unit);
 		const last = current.clone().subtract(1, unit);
 
 		addPreset(ranges, currentKey, wholeUnit(current, unit, maxDate), minDate);
