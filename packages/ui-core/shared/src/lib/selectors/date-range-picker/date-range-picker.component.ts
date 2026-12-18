@@ -9,7 +9,8 @@ import {
 	LocaleConfig
 } from 'ngx-daterangepicker-material';
 import moment from 'moment';
-import dayjs from 'dayjs';
+import dayjs, { Dayjs } from 'dayjs/esm';
+import faLocale from 'dayjs/locale/fa';
 import jalaliday from 'jalaliday/dayjs';
 import { NbLayoutDirectionService } from '@nebular/theme';
 import { TranslateService } from '@ngx-translate/core';
@@ -51,12 +52,16 @@ import { TimeZoneService } from '../../timesheet/gauzy-filters/timezone-filter';
  * instants; toPickerRange() converts the emitted Jalali Day.js values back to
  * Gregorian wall-clock dates before they reach Gauzy/API filters.
  */
-type JalaliDayjs = dayjs.Dayjs & {
+type JalaliDayjs = Dayjs & {
 	calendar(calendar: 'jalali' | 'gregory'): JalaliDayjs;
 };
 
 function installJalaliDateRangePickerRenderer(): void {
 	dayjs.extend(jalaliday as Parameters<typeof dayjs.extend>[0]);
+	// ngx-daterangepicker-material imports `dayjs/esm`, a distinct module instance from `dayjs`.
+	// Register Persian locale and Jalaliday on this exact instance so the picker sees them too.
+	dayjs.locale(faLocale as any, null, true);
+	dayjs.locale('fa');
 	(dayjs as any).calendar('jalali');
 	dayjs.locale('fa');
 
