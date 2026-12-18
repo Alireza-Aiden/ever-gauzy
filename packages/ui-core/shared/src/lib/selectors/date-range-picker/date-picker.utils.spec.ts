@@ -282,7 +282,7 @@ describe('toPickerRange — the days the user clicked are the days selected', ()
 		const picked = { startDate: v22('2026-10-07T00:00:00.000'), endDate: v22('2026-10-07T23:59:59.999') };
 
 		// The first day of the week follows the moment locale, so the expectation asks moment for it.
-		const weekStart = moment(local(2026, 9, 7)).startOf('week');
+		const weekStart = moment(local(2026, 9, 7)).locale('fa').startOf('week');
 		const weekEnd = moment(local(2026, 9, 7)).endOf('week');
 		const week = toPickerRange(picked, true, 'week');
 		expect(week.startDate.valueOf()).toBe(weekStart.valueOf());
@@ -379,7 +379,7 @@ describe('buildPresetRanges — the menu offers whole days, weeks, months and ye
 	it('keeps the day, week and month presets the menu always offered', () => {
 		const ranges = buildPresetRanges(PRESET_UNITS_OF_TIME, NOW);
 		// The first day of the week follows the moment locale, so the expectation asks moment for it.
-		const weekStart = NOW.clone().startOf('week');
+		const weekStart = NOW.clone().locale('fa').startOf('week');
 
 		expect(span(ranges[DateRangeKeyEnum.TODAY])).toEqual(['2026-09-23', '2026-09-23']);
 		expect(span(ranges[DateRangeKeyEnum.YESTERDAY])).toEqual(['2026-09-22', '2026-09-22']);
