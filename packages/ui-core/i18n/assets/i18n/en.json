@@ -1549,7 +1549,8 @@
         "TIME_TRACKING": "Time Tracking",
         "PAYMENTS": "Payments",
         "TIME_OFF": "Time Off",
-        "INVOICING": "Invoicing"
+        "INVOICING": "Invoicing",
+        "PLATFORM": "Platform"
       },
       "REPORTS": {
         "TIME_ACTIVITY": "Time & Activity",
@@ -1562,7 +1563,18 @@
         "WEEKLY_LIMITS": "Weekly limits",
         "DAILY_LIMITS": "Daily limits",
         "PROJECT_BUDGETS": "Project budgets",
-        "CLIENT_BUDGETS": "Client budgets"
+        "CLIENT_BUDGETS": "Client budgets",
+        "BACKGROUND_RUNS": "Background runs",
+        "REPORT_USAGE": "Report usage",
+        "SCHEDULE_DELIVERIES": "Schedule deliveries",
+        "PLUGIN_CONTRIBUTIONS": "Plugin contributions",
+        "JOB_ACTIVITY": "Job activity",
+        "NOTIFICATIONS_BY_KIND": "Notifications by kind",
+        "EMAIL_ACTIVITY": "Email activity",
+        "SIGN_IN_ACTIVITY": "Sign-in activity",
+        "USERS_AND_MEMBERS": "Users and members",
+        "PARTIES_ADDRESSES_PEOPLE": "Parties, addresses and people",
+        "OPEN_WORK_ITEMS": "Open work items"
       },
       "DESCRIPTIONS": {
         "TIME_ACTIVITY": "See team members' time worked, activity levels, and amounts earned per project or task",
@@ -1575,7 +1587,18 @@
         "WEEKLY_LIMITS": "See team members' weekly limits usage",
         "DAILY_LIMITS": "See team members' daily limits usage",
         "PROJECT_BUDGETS": "See how much of your projects' budgets have been spent",
-        "CLIENT_BUDGETS": "See how much of your clients' budgets have been spent"
+        "CLIENT_BUDGETS": "See how much of your clients' budgets have been spent",
+        "BACKGROUND_RUNS": "See background report runs per definition with duration, rows, status and requester",
+        "REPORT_USAGE": "See runs, readers, exports and schedules per definition, and the definitions nobody ran in 90 days",
+        "SCHEDULE_DELIVERIES": "See sent, skipped and failed deliveries per schedule and period, with their reasons",
+        "PLUGIN_CONTRIBUTIONS": "See what each loaded plugin registers, and the keys two plugins claim",
+        "JOB_ACTIVITY": "See background job runs per day by job and outcome, failed jobs and dead letters",
+        "NOTIFICATIONS_BY_KIND": "See in-app notifications per kind and period",
+        "EMAIL_ACTIVITY": "See emails sent per day by template and status",
+        "SIGN_IN_ACTIVITY": "See sessions started per day, and failed sign-ins when the sign-in audit is loaded",
+        "USERS_AND_MEMBERS": "See users by role and status, and members by kind",
+        "PARTIES_ADDRESSES_PEOPLE": "See one row per address of customers, suppliers and employees, with the people under them",
+        "OPEN_WORK_ITEMS": "See open tasks and assignments by status, priority, assignee and linked record"
       }
     }
   },
