@@ -66,6 +66,8 @@ const JALALI_MONTH_NAMES = [
 	'اسفند'
 ];
 
+const JALALI_WEEKDAY_NAMES = ['ی', 'د', 'س', 'چ', 'پ', 'ج', 'ش'];
+
 type JalaliDayjs = Dayjs & {
 	calendar(calendar: 'jalali' | 'gregory'): JalaliDayjs;
 };
@@ -456,6 +458,7 @@ export class DateRangePickerComponent extends TranslationBaseComponent implement
 			displayFormat: format,
 			locale: 'fa',
 			monthNames: JALALI_MONTH_NAMES,
+			daysOfWeek: JALALI_WEEKDAY_NAMES,
 			separator: isPersian ? ' تا ' : ' - ',
 			applyLabel: isPersian ? 'اعمال' : 'Apply',
 			cancelLabel: isPersian ? 'انصراف' : 'Cancel',
