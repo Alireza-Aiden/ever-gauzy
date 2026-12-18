@@ -21,7 +21,8 @@ const REPORT_CATALOG_TRANSLATIONS = {
     "Time Tracking": "REPORT_PAGE.CATALOG.CATEGORIES.TIME_TRACKING",
     "Payments": "REPORT_PAGE.CATALOG.CATEGORIES.PAYMENTS",
     "Time Off": "REPORT_PAGE.CATALOG.CATEGORIES.TIME_OFF",
-    "Invoicing": "REPORT_PAGE.CATALOG.CATEGORIES.INVOICING"
+    "Invoicing": "REPORT_PAGE.CATALOG.CATEGORIES.INVOICING",
+    "Platform": "REPORT_PAGE.CATALOG.CATEGORIES.PLATFORM"
   },
   "reports": {
     "time-activity": {
@@ -67,6 +68,50 @@ const REPORT_CATALOG_TRANSLATIONS = {
     "client-budgets": {
       "name": "REPORT_PAGE.CATALOG.REPORTS.CLIENT_BUDGETS",
       "description": "REPORT_PAGE.CATALOG.DESCRIPTIONS.CLIENT_BUDGETS"
+    },
+    "background-runs": {
+      "name": "REPORT_PAGE.CATALOG.REPORTS.BACKGROUND_RUNS",
+      "description": "REPORT_PAGE.CATALOG.DESCRIPTIONS.BACKGROUND_RUNS"
+    },
+    "report-usage": {
+      "name": "REPORT_PAGE.CATALOG.REPORTS.REPORT_USAGE",
+      "description": "REPORT_PAGE.CATALOG.DESCRIPTIONS.REPORT_USAGE"
+    },
+    "schedule-deliveries": {
+      "name": "REPORT_PAGE.CATALOG.REPORTS.SCHEDULE_DELIVERIES",
+      "description": "REPORT_PAGE.CATALOG.DESCRIPTIONS.SCHEDULE_DELIVERIES"
+    },
+    "plugin-contributions": {
+      "name": "REPORT_PAGE.CATALOG.REPORTS.PLUGIN_CONTRIBUTIONS",
+      "description": "REPORT_PAGE.CATALOG.DESCRIPTIONS.PLUGIN_CONTRIBUTIONS"
+    },
+    "job-activity": {
+      "name": "REPORT_PAGE.CATALOG.REPORTS.JOB_ACTIVITY",
+      "description": "REPORT_PAGE.CATALOG.DESCRIPTIONS.JOB_ACTIVITY"
+    },
+    "notifications-by-kind": {
+      "name": "REPORT_PAGE.CATALOG.REPORTS.NOTIFICATIONS_BY_KIND",
+      "description": "REPORT_PAGE.CATALOG.DESCRIPTIONS.NOTIFICATIONS_BY_KIND"
+    },
+    "email-activity": {
+      "name": "REPORT_PAGE.CATALOG.REPORTS.EMAIL_ACTIVITY",
+      "description": "REPORT_PAGE.CATALOG.DESCRIPTIONS.EMAIL_ACTIVITY"
+    },
+    "sign-in-activity": {
+      "name": "REPORT_PAGE.CATALOG.REPORTS.SIGN_IN_ACTIVITY",
+      "description": "REPORT_PAGE.CATALOG.DESCRIPTIONS.SIGN_IN_ACTIVITY"
+    },
+    "users-and-members": {
+      "name": "REPORT_PAGE.CATALOG.REPORTS.USERS_AND_MEMBERS",
+      "description": "REPORT_PAGE.CATALOG.DESCRIPTIONS.USERS_AND_MEMBERS"
+    },
+    "parties-addresses-and-people": {
+      "name": "REPORT_PAGE.CATALOG.REPORTS.PARTIES_ADDRESSES_PEOPLE",
+      "description": "REPORT_PAGE.CATALOG.DESCRIPTIONS.PARTIES_ADDRESSES_PEOPLE"
+    },
+    "open-work-items": {
+      "name": "REPORT_PAGE.CATALOG.REPORTS.OPEN_WORK_ITEMS",
+      "description": "REPORT_PAGE.CATALOG.DESCRIPTIONS.OPEN_WORK_ITEMS"
     }
   }
 } as const;
