@@ -18,6 +18,21 @@ import {
 	UsersService
 } from '@gauzy/ui-core/core';
 import { TranslationBaseComponent } from '@gauzy/ui-core/i18n';
+
+/** Stable translation keys for the built-in report links returned by the API. */
+const REPORT_MENU_TRANSLATION_KEYS: Record<string, string> = {
+	'amounts-owed': 'REPORT_PAGE.CATALOG.REPORTS.AMOUNTS_OWED',
+	'apps-urls': 'REPORT_PAGE.CATALOG.REPORTS.APPS_URLS',
+	'client-budgets': 'REPORT_PAGE.CATALOG.REPORTS.CLIENT_BUDGETS',
+	'daily-limits': 'REPORT_PAGE.CATALOG.REPORTS.DAILY_LIMITS',
+	'expense': 'REPORT_PAGE.CATALOG.REPORTS.EXPENSE',
+	'manual-time-edits': 'REPORT_PAGE.CATALOG.REPORTS.MANUAL_TIME_EDITS',
+	'payments': 'REPORT_PAGE.CATALOG.REPORTS.PAYMENTS',
+	'project-budgets': 'REPORT_PAGE.CATALOG.REPORTS.PROJECT_BUDGETS',
+	'time-activity': 'REPORT_PAGE.CATALOG.REPORTS.TIME_ACTIVITY',
+	'weekly': 'REPORT_PAGE.CATALOG.REPORTS.WEEKLY',
+	'weekly-limits': 'REPORT_PAGE.CATALOG.REPORTS.WEEKLY_LIMITS'
+};
 import { ReportService } from './reports/all-report/report.service';
 
 @UntilDestroy({ checkProperties: true })
@@ -117,15 +132,20 @@ export class PagesComponent extends TranslationBaseComponent implements AfterVie
 			// Convert the menuItems object to an array
 			const reportItems = menuItems ? Object.values(menuItems) : [];
 
-			this.reportMenuItems = reportItems.map((item) => ({
-				id: item.slug,
-				title: item.name,
-				link: `/pages/reports/${item.slug}`,
-				icon: item.iconClass,
-				data: {
-					translationKey: item.name
-				}
-			}));
+			this.reportMenuItems = reportItems.map((item) => {
+				const translationKey = REPORT_MENU_TRANSLATION_KEYS[item.slug];
+				return {
+					id: item.slug,
+					title: item.name,
+					link: `/pages/reports/${item.slug}`,
+					icon: item.iconClass,
+					data: {
+						translationKey: translationKey ?? item.name,
+						// Organization-defined report names are user content, not translation keys.
+						...(!translationKey ? { noTranslate: true } : {})
+					}
+				};
+			});
 
 			// Add the report menu items to the navigation menu
 			this.addOrRemoveOrganizationReportsMenuItems();
