@@ -19,7 +19,7 @@
           <span class="category-icon" aria-hidden="true">
             <i class="fa {{ firstCategory.iconClass }}"></i>
           </span>
-          {{ firstCategory.name }}
+          {{ categoryLabel(firstCategory) }}
         </h5>
       }
       <div class="report-filters" role="search">
@@ -70,7 +70,7 @@
           </nb-option>
           @for (category of reportCategories(); track category.id) {
             <nb-option [value]="category.id">
-              {{ category.name }}
+              {{ categoryLabel(category) }}
               <span class="report-option-count">({{ optionCounts().categories[category.id] || 0 }})</span>
             </nb-option>
           }
@@ -151,7 +151,7 @@
           @for (report of reportCategory.reports; track report.id) {
             <nb-card class="report-card">
               <nb-card-header class="report-card-header">
-                <h6 class="report-name" [title]="$safeNavigationMigration(report?.name)">{{ report?.name }}</h6>
+                <h6 class="report-name" [title]="reportLabel(report)">{{ reportLabel(report) }}</h6>
                 <nb-toggle
                   (click)="$event.stopPropagation()"
                   [(ngModel)]="report.showInMenu"
@@ -159,7 +159,7 @@
                 ></nb-toggle>
               </nb-card-header>
               <nb-card-body class="report-card-body">
-                <p class="report-description" [title]="$safeNavigationMigration(report?.description)">{{ report?.description }}</p>
+                <p class="report-description" [title]="reportDescription(report)">{{ reportDescription(report) }}</p>
                 <div class="report-preview">
                   @if (report.imageUrl) {
                     <!--
