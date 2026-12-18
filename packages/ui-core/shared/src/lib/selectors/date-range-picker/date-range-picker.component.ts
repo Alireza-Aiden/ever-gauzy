@@ -51,6 +51,21 @@ import { TimeZoneService } from '../../timesheet/gauzy-filters/timezone-filter';
  * instants; toPickerRange() converts the emitted Jalali Day.js values back to
  * Gregorian wall-clock dates before they reach Gauzy/API filters.
  */
+const JALALI_MONTH_NAMES = [
+	'فروردین',
+	'اردیبهشت',
+	'خرداد',
+	'تیر',
+	'مرداد',
+	'شهریور',
+	'مهر',
+	'آبان',
+	'آذر',
+	'دی',
+	'بهمن',
+	'اسفند'
+];
+
 type JalaliDayjs = Dayjs & {
 	calendar(calendar: 'jalali' | 'gregory'): JalaliDayjs;
 };
@@ -440,6 +455,7 @@ export class DateRangePickerComponent extends TranslationBaseComponent implement
 			format,
 			displayFormat: format,
 			locale: 'fa',
+			monthNames: JALALI_MONTH_NAMES,
 			separator: isPersian ? ' تا ' : ' - ',
 			applyLabel: isPersian ? 'اعمال' : 'Apply',
 			cancelLabel: isPersian ? 'انصراف' : 'Cancel',
